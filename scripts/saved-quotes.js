@@ -150,51 +150,108 @@ function exportSavedBaskets() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `saved-quotes-${new Date().toISOString().split('T')[0]}.json`;
+    a.download = getSavedQuotesExportFilename(basketsToExport);
     document.body.appendChild(a);
     a.click();
     a.remove();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast(`${basketsToExport.length} saved quote(s) exported`, 'success');
+}
+
+function getSavedQuotesExportFilename(baskets, date = new Date()) {
+    if (baskets.length === 1) {
+        const quoteName = sanitizeExportFilename(baskets[0].name);
+        if (quoteName) return `${quoteName}.json`;
+    }
+
+    const pad = value => String(value).padStart(2, '0');
+    const timestamp = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
+        `_${pad(date.getHours())}-${pad(date.getMinutes())}`;
+    return `Saved Quotes (${baskets.length}) ${timestamp}.json`;
+}
+
+function sanitizeExportFilename(value) {
+    return String(value || '')
+        .trim()
+        .replace(/[<>:"/\\|?*\u0000-\u001f]/g, '-')
+        .replace(/[. ]+$/g, '');
 }
 
 function importSavedBaskets(file) {
     if (!file) return;
     const inputEl = document.getElementById('importBasketsInput');
+    const clearInput = () => {
+        if (inputEl) inputEl.value = '';
+    };
 
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = () => {
+        let imported;
         try {
-            const imported = JSON.parse(e.target.result);
-            if (!Array.isArray(imported)) throw new Error('Invalid format');
-
-            let addedCount = 0;
-            imported.forEach(basket => {
-                if (!basket || !Array.isArray(basket.items)) return;
-                savedBaskets.push({
-                    id: Date.now().toString() + Math.random().toString(36).slice(2, 7), // avoid clashing with existing quote ids
-                    name: basket.name || 'Imported Quote',
-                    items: basket.items,
-                    updatedAt: basket.updatedAt || Date.now()
-                });
-                addedCount++;
-            });
-
-            if (addedCount === 0) {
-                showToast('No valid quotes found in file', 'error');
-                return;
-            }
-
-            localStorage.setItem('savedQuotesDatabase', JSON.stringify(savedBaskets));
-            renderSavedBaskets();
-            showToast(`Imported ${addedCount} quote(s)`, 'success');
-        } catch (err) {
-            showToast('Failed to import: invalid file', 'error');
-        } finally {
-            if (inputEl) inputEl.value = '';
+            imported = JSON.parse(reader.result);
+        } catch (error) {
+            console.error('Failed to parse the saved-quote export.', error);
+            showToast('Failed to import: the file is not valid JSON.', 'error');
+            clearInput();
+            return;
         }
+
+        if (!Array.isArray(imported) || imported.length === 0 ||
+            imported.some(basket => !isValidImportedBasket(basket))) {
+            showToast('Failed to import: the file does not contain valid saved quotes.', 'error');
+            clearInput();
+            return;
+        }
+
+        const importedBaskets = imported.map(basket => ({
+            id: Date.now().toString() + Math.random().toString(36).slice(2, 7),
+            name: typeof basket.name === 'string' && basket.name.trim() ? basket.name.trim() : 'Imported Quote',
+            items: basket.items,
+            updatedAt: Number.isFinite(Number(basket.updatedAt)) ? Number(basket.updatedAt) : Date.now()
+        }));
+        const updatedBaskets = [...savedBaskets, ...importedBaskets];
+        try {
+            localStorage.setItem('savedQuotesDatabase', JSON.stringify(updatedBaskets));
+        } catch (error) {
+            console.error('Failed to save imported quotes.', error);
+            showToast('Failed to import: browser storage could not save the quotes.', 'error');
+            clearInput();
+            return;
+        }
+
+        savedBaskets = updatedBaskets;
+        renderSavedBaskets();
+        showToast(`Imported ${importedBaskets.length} quote(s)`, 'success');
+        clearInput();
+    };
+    reader.onerror = () => {
+        console.error('Failed to read the selected saved-quote file.', reader.error);
+        showToast('Failed to import: the selected file could not be read.', 'error');
+        clearInput();
     };
     reader.readAsText(file);
+}
+
+function isValidImportedBasket(basket) {
+    if (!basket || typeof basket !== 'object' || Array.isArray(basket) ||
+        !Array.isArray(basket.items) || basket.items.length === 0) {
+        return false;
+    }
+    return basket.items.every(item => {
+        if (!item || typeof item !== 'object' || Array.isArray(item) ||
+            ((typeof item.name !== 'string' || !item.name.trim()) &&
+                (typeof item.title !== 'string' || !item.title.trim()))) {
+            return false;
+        }
+        const quantity = Number(item.qty);
+        const basePrice = Number(item.csvDiscPrice);
+        const extraDiscount = item.extraDiscPercent == null ? 0 : Number(item.extraDiscPercent);
+        const validYearDiscounts = !item.isMultiYear ||
+            (Array.isArray(item.yearDiscounts) && item.yearDiscounts.length === 3 &&
+                item.yearDiscounts.every(value => Number.isFinite(Number(value)) && Number(value) >= 0 && Number(value) <= 100));
+        return Number.isFinite(quantity) && quantity >= 1 && Number.isFinite(basePrice) && basePrice >= 0 &&
+            Number.isFinite(extraDiscount) && extraDiscount >= 0 && extraDiscount <= 100 && validYearDiscounts;
+    });
 }
 
 function renderSavedBaskets() {
@@ -207,7 +264,9 @@ function renderSavedBaskets() {
 
     const searchInput = document.getElementById('basketSearchInput');
     const searchTerm = searchInput ? searchInput.value.trim().toLowerCase() : '';
-    const visibleBaskets = savedBaskets.filter(b => !searchTerm || b.name.toLowerCase().includes(searchTerm));
+    const visibleBaskets = savedBaskets.filter(b =>
+        !searchTerm || getSavedBasketName(b).toLowerCase().includes(searchTerm)
+    );
 
     const selectAllCheckbox = document.getElementById('selectAllBaskets');
     const selectedLabel = document.getElementById('selectedBasketsLabel');
@@ -250,7 +309,7 @@ function renderSavedBaskets() {
             <input type="checkbox" onclick="toggleBasketSelection('${basket.id}', event)" ${selectedBasketIds.has(basket.id) ? 'checked' : ''}
                 style="width: 16px; height: 16px; accent-color: var(--brand-orange); cursor: pointer; flex-shrink: 0; margin-right: 10px;">
             <div style="flex: 1; overflow: hidden;">
-                <div style="font-weight: 600; font-size: 0.85rem; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; color: var(--brand-dark);">${basket.name}</div>
+                <div style="font-weight: 600; font-size: 0.85rem; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; color: var(--brand-dark);">${escapeHtml(getSavedBasketName(basket))}</div>
                 <div style="font-size: 0.7rem; color: var(--text-muted);">${basket.items.length} items &middot; ${formatINR(calculateBasketTotal(basket.items))}</div>
             </div>
             <div style="display: flex; gap: 2px;">
@@ -264,4 +323,8 @@ function renderSavedBaskets() {
         `;
         list.appendChild(li);
     });
+}
+
+function getSavedBasketName(basket) {
+    return typeof basket.name === 'string' ? basket.name : 'Imported Quote';
 }

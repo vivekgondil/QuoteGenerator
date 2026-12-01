@@ -89,7 +89,7 @@ function parsePriceListWorkbook(arrayBuffer, fileName) {
         });
         const seenInThisSheet = new Set();
 
-        rows.forEach(row => {
+        rows.forEach((row, rowIndex) => {
             const keyMap = {};
             const searchBlobArray = [];
             const differentiatorArray = [];
@@ -146,6 +146,8 @@ function parsePriceListWorkbook(arrayBuffer, fileName) {
 
             parsedItems.push({
                 id: Date.now() + Math.random(), sourceFile: fileName, sourceSheet, name: visualDisplayName,
+                // Used as a validated fast path when matching quote items to workbook rows for export.
+                sourceRow: rowIndex + 2,
                 title: row[nameKey].trim(), searchBlob: searchBlobArray.join(' '),
                 rawSkuMatches: buildSkuMatchKeys(row, skuIdKey, productIdKey, partNumberKey),
                 productId: readValue(productIdKey), skuId: readValue(skuIdKey),
@@ -185,15 +187,19 @@ function getCatalogLabel(item) {
     return item.sourceSheet == null ? item.sourceFile : `${item.sourceFile} - ${item.sourceSheet}`;
 }
 
+function getCatalogDropdownLabel(item) {
+    return item.sourceSheet || item.sourceFile;
+}
+
 function updateFileDropdown() {
     const filterSelect = document.getElementById('fileFilter');
     const currentSelection = filterSelect.value;
     filterSelect.innerHTML = '<option value="all">-- Search All Catalogs --</option>';
-    const catalogs = new Map(pricingDatabase.map(item => [getCatalogId(item), getCatalogLabel(item)]));
+    const catalogs = new Map(pricingDatabase.map(item => [getCatalogId(item), getCatalogDropdownLabel(item)]));
     [...catalogs].sort((a, b) => a[1].localeCompare(b[1])).forEach(([catalogId, label]) => {
         const opt = document.createElement('option');
         opt.value = catalogId;
-        opt.text = `Catalog: ${label}`;
+        opt.text = label;
         filterSelect.appendChild(opt);
     });
     // A pending restore (from a previous session) takes priority over the dropdown's current

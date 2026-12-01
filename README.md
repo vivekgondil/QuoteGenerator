@@ -13,8 +13,11 @@ your email.
 2. Choose an **Active Catalog** and search for a product.
 3. Click a search result to add it to the quote.
 4. Enter a **Quote Name**, adjust quantities and discounts, and review **Settings**.
-5. Click **Generate Quote**, then **Copy to Clipboard**.
-6. Paste into an Outlook or Gmail message using normal paste to retain the table formatting.
+5. Click **Export to Excel** to download a price-list-formatted workbook
+   containing the quote items, or click **Generate Quote** and then **Copy to
+   Clipboard**.
+6. Paste the copied quote into an Outlook or Gmail message using normal paste
+   to retain the table formatting.
 
 ## Project structure
 
@@ -33,6 +36,14 @@ cart detail, not as a separate pricing column.
 The generated quote omits differentiator details and shows the `Product ID`
 column before Description, along with the final unit selling price. It does not
 include a separate SKU ID column.
+
+**Export to Excel** downloads a workbook named after the current quote (for
+example, `Quote 1.xlsx`). It uses the project price list as a template, keeps
+its catalog sheets, columns, and formatting, and includes only the quoted
+products on their matching sheets. Quantity, effective discount, discounted
+price, and line total are written to the corresponding price-list columns; the
+discounted-price and total cells remain formulas. Multi-year split items are
+exported as one row per year with the year shown in the product title.
 
 ## 1. Automatic price list loading
 
@@ -105,7 +116,7 @@ present. Prices are displayed in Indian rupees (INR).
 
 - Every worksheet in an Excel workbook is processed separately.
 - Sheets with recognized product and price rows appear in **Active Catalog**
-  as `filename - sheet name`.
+  using only their sheet names.
 - Empty sheets and sheets without recognized product/price columns do not
   create catalog entries.
 - Duplicate display names are skipped within each sheet, not across sheets.
@@ -198,9 +209,11 @@ In the **Saved Quotes** sidebar tab:
 - Delete individual quotes, or select checkboxes and use **Delete Selected**.
 - Click **Export** to download saved quotes as JSON. If any quotes are
   selected, only those are exported; otherwise, all saved quotes are exported.
+  A single quote uses its sanitized quote name as the filename; multiple quotes
+  use a count and timestamp.
 - Click **Import** and choose a previously exported JSON file to add its
-  quotes to the current saved list. Imports create new entries rather than
-  replacing existing ones.
+  quotes to the current saved list. The file is validated before saving, and
+  imports create new entries rather than replacing existing ones.
 
 Saved quote exports do not back up the price catalog, No-Rebate workbook, or
 global settings. Keep both project workbooks and their configured paths in sync.

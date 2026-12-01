@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quote Engine</title>
     <script src="https://unpkg.com/papaparse@latest/papaparse.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
     <link rel="stylesheet" href="styles/tokens.css">
     <link rel="stylesheet" href="styles/layout.css">
     <link rel="stylesheet" href="styles/search.css">
@@ -183,6 +183,16 @@
                     </svg>
                     Generate Quote
                 </button>
+                <button type="button" class="btn cart-footer-btn" id="exportExcelBtn" onclick="exportQuoteToExcel()"
+                    title="Download this quote as an Excel workbook">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Export to Excel
+                </button>
 
                 <button class="btn cart-footer-btn" onclick="clearCart()">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -200,7 +210,7 @@
                     <div style="display: flex; justify-content: space-between; align-items: center;">
                         <h2 style="margin: 0;">Saved Quotes</h2>
                         <div style="display: flex; gap: 6px;">
-                            <button class="btn btn-small" onclick="exportSavedBaskets()" title="Export saved quotes to a file (exports only the selected ones, if any)">Export</button>
+                            <button class="btn btn-small" onclick="exportSavedBaskets()" title="Export selected saved quotes or all quotes as JSON">Export</button>
                             <button class="btn btn-small" onclick="document.getElementById('importBasketsInput').click()" title="Import saved quotes from a file">Import</button>
                             <input type="file" id="importBasketsInput" accept=".json" style="display: none;" onchange="importSavedBaskets(this.files[0])">
                         </div>
@@ -326,7 +336,8 @@
             <div class="modal-body" style="line-height: 1.6;">
                 <p style="margin-top: 0; font-size: 1.05rem; color: var(--text-main);">
                     A browser-based quoting tool. The current price list is fetched from this site's
-                    project files and processed locally; search and build a quote, then export an email-ready table.
+                    project files and processed locally; search and build a quote, then download a price-list-formatted
+                    Excel workbook or export an email-ready table.
                 </p>
 
                 <h3
@@ -341,6 +352,10 @@
                     <li>
                         <strong>No-Rebate Lock:</strong> SKUs flagged as "No Rebate" (NR) have discounting disabled,
                         preventing accidental over-discounting.
+                    </li>
+                    <li>
+                        <strong>Excel Quote Export:</strong> Download quote products in their original catalog sheets
+                        with the price-list columns, formulas, and formatting.
                     </li>
                     <li>
                         <strong>Multi-Year Discount Split:</strong> Give a SKU different discounts per year across a
@@ -370,6 +385,7 @@
     <script src="scripts/catalog.js"></script>
     <script src="scripts/search.js"></script>
     <script src="scripts/quote.js"></script>
+    <script src="scripts/excel-export.js"></script>
     <script src="scripts/saved-quotes.js"></script>
     <script src="scripts/main.js"></script>
 </body>

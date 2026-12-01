@@ -100,13 +100,14 @@
     .cart-header-bar > .btn { flex: 0 0 auto; padding: 8px 10px; white-space: nowrap; }
     .cart-body-footer {
         display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-areas: "generate generate" "save clear";
+        grid-template-areas: "save generate" "export clear";
         padding: 12px; gap: 8px;
     }
-    .cart-footer-btn { width: 100%; min-width: 0; max-width: none; }
+    .cart-footer-btn { width: 100%; min-width: 0; max-width: none; padding: 8px; gap: 6px; }
     .cart-footer-btn:nth-child(1) { grid-area: save; }
     .cart-footer-btn:nth-child(2) { grid-area: generate; }
-    .cart-footer-btn:nth-child(3) { grid-area: clear; }
+    .cart-footer-btn:nth-child(3) { grid-area: export; }
+    .cart-footer-btn:nth-child(4) { grid-area: clear; }
     .empty-state { padding: 28px 14px; }
 
     .control-sidebar { padding: 14px; max-height: none; overflow: visible; }
@@ -177,4 +178,8 @@
     /* Several modal/sidebar rows use inline flex layouts; let them wrap instead of overflowing. */
     .modal-body [style*="display: flex"],
     .sidebar-tab-panel [style*="display: flex"] { flex-wrap: wrap; }
+}
+
+@media (max-width: 360px) {
+    .cart-footer-btn { padding: 8px 4px; gap: 4px; font-size: 0.85rem; }
 }

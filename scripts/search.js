@@ -178,6 +178,10 @@ function addSpecificItemToQuote(selectedItem) {
 
     currentQuote.push({
         cartId: Date.now(),
+        catalogItemId: selectedItem.id,
+        sourceFile: selectedItem.sourceFile,
+        sourceSheet: selectedItem.sourceSheet,
+        sourceRow: selectedItem.sourceRow,
         name: selectedItem.name,
         title: selectedItem.title || selectedItem.name,
         productId: selectedItem.productId,

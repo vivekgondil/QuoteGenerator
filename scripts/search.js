@@ -79,9 +79,25 @@ function isProductAlreadyInQuote(item) {
     return currentQuote.some(quoteItem => quoteItem.name === item.name);
 }
 
+function openProductSearch() {
+    isSearchDropdownRequested = true;
+    executeSearch();
+}
+
+function closeProductSearch() {
+    isSearchDropdownRequested = false;
+    clearTimeout(searchTimeout);
+    const listEl = document.getElementById('autocompleteResults');
+    if (listEl) listEl.classList.remove('active');
+}
+
 function executeSearch() {
     clearTimeout(searchTimeout);
+    if (!isSearchDropdownRequested) return;
+
     searchTimeout = setTimeout(() => {
+        if (!isSearchDropdownRequested) return;
+
         const rawInput = document.getElementById('searchName').value.toLowerCase().trim();
         const listEl = document.getElementById('autocompleteResults');
         const activeCatalog = document.getElementById('fileFilter').value;
@@ -93,11 +109,12 @@ function executeSearch() {
             return;
         }
 
-        // Fix: If no text is typed AND we are on 'All Catalogs' AND no extra filter is active, hide the dropdown.
-        // But if a specific catalog or a "More Options" filter is selected, show a browsing preview.
+        // Avoid dumping the full catalog when the global search has no query or filters.
         const activeFilters = getActiveDifferentiatorFilters();
         if (!rawInput && activeCatalog === 'all' && activeFilters.length === 0) {
-            listEl.classList.remove('active');
+            currentSearchResults = [];
+            listEl.innerHTML = '<li class="autocomplete-item"><span class="hint">Type to search products.</span></li>';
+            listEl.classList.add('active');
             return;
         }
 
@@ -183,6 +200,6 @@ function addSpecificItemToQuote(selectedItem) {
     renderUI();
 
     document.getElementById('searchName').value = '';
-    document.getElementById('autocompleteResults').classList.remove('active');
+    closeProductSearch();
     showToast('Added to quote', 'success');
 }

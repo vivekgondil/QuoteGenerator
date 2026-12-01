@@ -66,7 +66,8 @@
                         <div class="search-input-wrapper">
                             <input type="text" id="searchName" aria-label="Search by SKU or product"
                                 placeholder="Search SKU or product..."
-                                oninput="executeSearch()" onfocus="executeSearch()" autocomplete="off"
+                                oninput="executeSearch()" onfocus="openProductSearch()"
+                                onclick="openProductSearch()" autocomplete="off"
                                 class="input-control">
                             <button type="button" id="voiceSearchBtn" class="voice-search-btn"
                                 onclick="toggleVoiceSearch()" title="Search by voice">
@@ -157,11 +158,10 @@
                         </thead>
                         <tbody id="builderBody">
                         </tbody>
-                        <tfoot id="builderFooter">
-                        </tfoot>
                     </table>
                 </div>
             </div>
+            <div class="cart-summary" id="cartSummary"></div>
             <div class="cart-body-footer">
                 <button type="button" class="btn cart-footer-btn" onclick="saveQuote()">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -224,7 +224,8 @@
             <div
                 style="margin-top: auto; padding-top: 20px; border-top: 1px solid var(--border-light); font-size: 0.8rem; color: var(--text-muted);">
                 Memory Loaded:<br>
-                <strong id="memoryStatus" style="color: var(--brand-dark); font-size: 1rem;">0 SKUs</strong>
+                <strong id="memoryStatus" style="color: var(--brand-dark); font-size: 1rem;">Loaded SKUs: 0 | Locked SKUs: 0</strong>
+                <p id="memoryFileNames" class="hint memory-file-names"></p>
                 <p id="priceListStatus" class="hint" role="status" aria-live="polite">Loading price list...</p>
             </div>
         </aside>

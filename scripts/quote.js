@@ -134,9 +134,9 @@ function generateQuote() {
 // --- UI Renderers ---
 function renderUI() {
     const tbody = document.getElementById('builderBody');
-    const tfoot = document.getElementById('builderFooter');
+    const cartSummary = document.getElementById('cartSummary');
     tbody.innerHTML = '';
-    tfoot.innerHTML = '';
+    cartSummary.innerHTML = '';
 
     if (currentQuote.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">
@@ -213,14 +213,7 @@ function renderUI() {
         tbody.appendChild(tr);
     });
 
-    const footerRow = document.createElement('tr');
-    footerRow.innerHTML = `
-        <td colspan="3"></td>
-        <td style="text-align: right; font-weight: 700;">Grand Total</td>
-        <td style="text-align: right; font-weight: 700; color: var(--brand-dark);">${formatINR(grandTotal)}</td>
-        <td></td>
-    `;
-    tfoot.appendChild(footerRow);
+    cartSummary.innerHTML = `<span>Grand Total</span><strong>${formatINR(grandTotal)}</strong>`;
 }
 
 function renderEmailTable() {

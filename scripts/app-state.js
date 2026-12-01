@@ -12,6 +12,7 @@ let currentQuote = JSON.parse(localStorage.getItem('quoteCart')) || [];
 let currentSearchResults = [];
 // Add this timer variable to the shared state
 let searchTimeout = null;
+let isSearchDropdownRequested = false;
 let savedBaskets = JSON.parse(localStorage.getItem('savedQuotesDatabase')) || [];
 let selectedBasketIds = new Set(); // Tracks checkbox selection for bulk export/delete (session-only, not persisted)
 // Initialize this before the bootstrap invokes initApp to avoid a temporal-dead-zone error.
@@ -89,9 +90,7 @@ function initApp() {
     document.addEventListener('click', (e) => {
         const autocompleteList = document.getElementById('autocompleteResults');
         const searchInput = document.getElementById('searchName');
-        if (autocompleteList && e.target !== searchInput && !autocompleteList.contains(e.target)) {
-            autocompleteList.classList.remove('active');
-        }
+        if (autocompleteList && e.target !== searchInput && !autocompleteList.contains(e.target)) closeProductSearch();
 
         const filterPanel = document.getElementById('filterPanel');
         const filterToggleBtn = document.getElementById('filterToggleBtn');

@@ -67,8 +67,7 @@ async function loadBundledNoRebateList() {
         if (rows.length === 0) throw new Error('The first worksheet contains no rows.');
 
         applyNoRebateRows(rows, true);
-        const lockedCount = pricingDatabase.filter(item => item.isNoRebate).length;
-        updatePriceListStatus(`Price list and ${fileName} loaded; ${lockedCount} SKUs marked No-Rebate.`);
+        updatePriceListStatus('');
     } catch (error) {
         console.error('Failed to load the bundled No-Rebate file.', error);
         const message = `Unable to load ${fileName}: ${error.message || 'the file could not be read or parsed'}`;
@@ -165,7 +164,17 @@ function parsePriceListWorkbook(arrayBuffer, fileName) {
 }
 
 function updateMemoryDisplay() {
-    document.getElementById('memoryStatus').innerText = `Total Loaded SKUs: ${pricingDatabase.length}`;
+    const memoryStatus = document.getElementById('memoryStatus');
+    const memoryFileNames = document.getElementById('memoryFileNames');
+    const lockedCount = pricingDatabase.filter(item => item.isNoRebate).length;
+    if (memoryStatus) {
+        memoryStatus.textContent = `Loaded SKUs: ${pricingDatabase.length.toLocaleString('en-IN')} | Locked SKUs: ${lockedCount.toLocaleString('en-IN')}`;
+    }
+    if (memoryFileNames) {
+        const priceListFileName = PRICE_LIST_SOURCE_PATH.split(/[\\/]/).pop();
+        const noRebateFileName = NO_REBATE_SOURCE_PATH.split(/[\\/]/).pop();
+        memoryFileNames.textContent = `Price list: ${priceListFileName}\nNon-rebated: ${noRebateFileName}`;
+    }
 }
 
 function getCatalogId(item) {
@@ -429,6 +438,7 @@ function applyNoRebateRows(rows, replaceExistingRules = false) {
     }
 
     persistPricingDatabase();
+    updateMemoryDisplay();
     renderDbPreview();
     executeSearch();
     return { flaggedCount, failedMatchCount, noIdColumnCount };

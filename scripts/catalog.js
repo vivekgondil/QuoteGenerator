@@ -37,7 +37,7 @@ async function loadBundledPriceList() {
         pricingDatabase = parsedItems;
         storedPriceListFileName = fileName;
         updateMemoryDisplay();
-        updateFileDropdown();
+        updateCatalogFilterButtons();
         renderDbPreview();
         executeSearch();
         updatePriceListStatus(`Loaded ${fileName} (${pricingDatabase.length} products); loading No-Rebate rules...`);
@@ -187,29 +187,36 @@ function getCatalogLabel(item) {
     return item.sourceSheet == null ? item.sourceFile : `${item.sourceFile} - ${item.sourceSheet}`;
 }
 
-function getCatalogDropdownLabel(item) {
+function getCatalogButtonLabel(item) {
     return item.sourceSheet || item.sourceFile;
 }
 
-function updateFileDropdown() {
-    const filterSelect = document.getElementById('fileFilter');
-    const currentSelection = filterSelect.value;
-    filterSelect.innerHTML = '<option value="all">-- Search All Catalogs --</option>';
-    const catalogs = new Map(pricingDatabase.map(item => [getCatalogId(item), getCatalogDropdownLabel(item)]));
-    [...catalogs].sort((a, b) => a[1].localeCompare(b[1])).forEach(([catalogId, label]) => {
-        const opt = document.createElement('option');
-        opt.value = catalogId;
-        opt.text = label;
-        filterSelect.appendChild(opt);
+function updateCatalogFilterButtons() {
+    const filterValue = document.getElementById('fileFilter');
+    const currentSelection = filterValue.value;
+    const catalogs = new Map(pricingDatabase.map(item => [getCatalogId(item), getCatalogButtonLabel(item)]));
+    const selectedCatalog = pendingFilterRestore && catalogs.has(pendingFilterRestore.activeCatalog)
+        ? pendingFilterRestore.activeCatalog
+        : catalogs.has(currentSelection) ? currentSelection : 'all';
+    filterValue.value = selectedCatalog;
+
+    const buttonGroup = document.getElementById('catalogFilterButtons');
+    buttonGroup.innerHTML = '';
+    const options = [['all', '-- Search All Catalogs --'], ...[...catalogs].sort((a, b) => a[1].localeCompare(b[1]))];
+    options.forEach(([catalogId, label]) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'filter-chip catalog-filter-chip' + (catalogId === selectedCatalog ? ' active' : '');
+        button.dataset.catalogId = catalogId;
+        button.textContent = label;
+        button.setAttribute('aria-pressed', String(catalogId === selectedCatalog));
+        button.onclick = () => handleCatalogSelection(catalogId);
+        buttonGroup.appendChild(button);
     });
-    // A pending restore (from a previous session) takes priority over the dropdown's current
-    // in-memory value, since that value is just the unselected "all" placeholder on first load.
-    if (pendingFilterRestore && catalogs.has(pendingFilterRestore.activeCatalog)) filterSelect.value = pendingFilterRestore.activeCatalog;
-    else if (catalogs.has(currentSelection)) filterSelect.value = currentSelection;
     populateDifferentiatorKeyOptions();
 }
 
-// Items in the catalog currently selected in the "Active Catalog" dropdown (or the whole
+// Items in the selected catalog (or the whole
 // database when "All Catalogs" is active). Shared by the search and the "More Options" filters.
 function getCatalogScopedDB() {
     const activeCatalog = document.getElementById('fileFilter').value;
@@ -354,7 +361,7 @@ function toggleFilterPanel() {
 
 function clearAllDifferentiatorFilters() {
     // Only deselect the chosen values; leave each facet's chosen field (key) alone.
-    document.querySelectorAll('.filter-chip.active').forEach(chip => chip.classList.remove('active'));
+    document.querySelectorAll('.filter-facet .filter-chip.active').forEach(chip => chip.classList.remove('active'));
     updateFilterCountBadge();
     saveFilterState();
     executeSearch();
@@ -372,6 +379,18 @@ function handleCatalogFilterChange() {
     populateDifferentiatorKeyOptions();
     saveFilterState();
     executeSearch();
+}
+
+function handleCatalogSelection(catalogId) {
+    const filterValue = document.getElementById('fileFilter');
+    if (filterValue.value === catalogId) return;
+    filterValue.value = catalogId;
+    document.querySelectorAll('#catalogFilterButtons .catalog-filter-chip').forEach(button => {
+        const selected = button.dataset.catalogId === catalogId;
+        button.classList.toggle('active', selected);
+        button.setAttribute('aria-pressed', String(selected));
+    });
+    handleCatalogFilterChange();
 }
 
 function renderDbPreview() {
@@ -515,7 +534,7 @@ function clearMemory() {
         }
         updatePriceListStatus('Stored price list cleared. It will load automatically on the next page open.');
         updateMemoryDisplay();
-        updateFileDropdown();
+        updateCatalogFilterButtons();
         renderDbPreview();
         renderUI();
         executeSearch();
@@ -535,7 +554,7 @@ function clearNoRebateSkus() {
             nrStatus.className = "status-badge";
         }
         updateMemoryDisplay();
-        updateFileDropdown();
+        updateCatalogFilterButtons();
         renderDbPreview();
         renderUI();
         executeSearch();

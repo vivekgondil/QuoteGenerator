@@ -23,11 +23,10 @@
 @media (max-width: 700px) {
     .search-grid {
         grid-template-columns: minmax(0, 1fr) 44px;
-        grid-template-areas: "catalog catalog" "search filter";
+        grid-template-areas: "search filter";
         gap: 8px;
         align-items: end;
     }
-    .search-grid .catalog-search-group label,
     .search-grid .product-search-group label,
     .search-grid .filter-search-group label { display: none; }
     .search-grid .filter-search-group { align-items: center; }
@@ -45,7 +44,6 @@
         top: -5px;
         right: -5px;
     }
-    .search-grid .catalog-search-group .input-control { min-height: 44px; }
     .autocomplete-results { left: 0; }
 }
 
@@ -83,8 +81,6 @@
         padding: 10px;
         box-shadow: var(--shadow-sm);
     }
-    .search-controls.is-scrolled .catalog-search-group { display: none; }
-    .search-controls.is-scrolled .search-grid { grid-template-areas: "search filter"; }
     .cart-header-bar { padding: 12px 14px; }
     .cart-header-bar { flex-wrap: nowrap; gap: 8px; }
     .quote-name-group {

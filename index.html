@@ -54,13 +54,6 @@
 
             <div class="search-controls">
                 <div class="search-grid">
-                    <div class="input-group catalog-search-group">
-                        <label>Active Catalog</label>
-                        <select id="fileFilter" aria-label="Active catalog" onchange="handleCatalogFilterChange()"
-                            class="input-control">
-                            <option value="all">Global Search (All Catalogs)</option>
-                        </select>
-                    </div>
                     <div class="input-group product-search-group">
                         <label>Search Product (SKU / Description)</label>
                         <div class="search-input-wrapper">
@@ -100,6 +93,12 @@
                     <div class="filter-panel-header">
                         <span>Advanced Filters</span>
                         <button type="button" class="btn-link" onclick="clearAllDifferentiatorFilters()">Clear all</button>
+                    </div>
+                    <div class="catalog-filter-group">
+                        <span id="catalogFilterLabel" class="filter-panel-label">Catalog</span>
+                        <input type="hidden" id="fileFilter" value="all">
+                        <div id="catalogFilterButtons" class="filter-chip-list" role="group"
+                            aria-labelledby="catalogFilterLabel"></div>
                     </div>
                     <div class="filter-facets">
                         <div class="filter-facet" data-filter-index="0">

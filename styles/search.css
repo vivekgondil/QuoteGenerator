@@ -8,13 +8,12 @@
 
 .search-grid {
     display: grid;
-    grid-template-columns: 200px 1fr auto;
-    grid-template-areas: "catalog search filter";
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "search filter";
     gap: 16px;
     position: relative;
 }
 
-.catalog-search-group { grid-area: catalog; }
 .product-search-group { grid-area: search; }
 .filter-search-group { grid-area: filter; }
 
@@ -146,6 +145,19 @@
 .filter-facets { display: flex; flex-direction: column; gap: 16px; }
 .filter-facet { display: flex; flex-direction: column; gap: 8px; }
 .filter-facet .filter-key-select { font-size: 0.8rem; font-weight: 600; }
+.filter-panel-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.catalog-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+}
 
 .filter-chip-list {
     display: flex;

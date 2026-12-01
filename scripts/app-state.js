@@ -19,7 +19,7 @@ let selectedBasketIds = new Set(); // Tracks checkbox selection for bulk export/
 const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
 let voiceRecognition = null;
 let isVoiceListening = false;
-// Consumed once on startup by populateDifferentiatorKeyOptions/updateFileDropdown to restore
+// Consumed once on startup by populateDifferentiatorKeyOptions/updateCatalogFilterButtons to restore
 // the catalog + "More Options" filter selections saved from the previous session.
 let pendingFilterRestore = JSON.parse(localStorage.getItem('searchFilterState')) || null;
 // Concepts we'd rather default the 3 filter facets to when the loaded price list has them,
@@ -59,7 +59,7 @@ let multiYearSplitEnabled = localStorage.getItem('multiYearSplitEnabled') === 't
 // --- Initialization (Fixed: Runs immediately instead of waiting for delayed DOM signal) ---
 function initApp() {
     updateMemoryDisplay();
-    updateFileDropdown();
+    updateCatalogFilterButtons();
     renderDbPreview();
     // toggleControlSidebar(); // Start with sidebar collapsed
     renderUI(); // Forces cart to load from localStorage immediately

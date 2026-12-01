@@ -257,4 +257,4 @@ their panels; the copied email keeps its table layout.
   **Search All Catalogs**. Global search requires a search term.
 - **Missing parser error:** check your internet connection and reload the app.
 - **Email formatting is lost:** use normal paste rather than paste-as-plain-text
-  in an email editor that supports HTML.
+  in an email editor that supports HTML. 

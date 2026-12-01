@@ -91,6 +91,15 @@ function closeProductSearch() {
     if (listEl) listEl.classList.remove('active');
 }
 
+function clearProductSearch() {
+    const searchInput = document.getElementById('searchName');
+    if (searchInput) searchInput.value = '';
+    currentSearchResults = [];
+    const listEl = document.getElementById('autocompleteResults');
+    if (listEl) listEl.innerHTML = '';
+    closeProductSearch();
+}
+
 function executeSearch(immediate = false) {
     clearTimeout(searchTimeout);
     if (!isSearchDropdownRequested) return;
@@ -195,21 +204,11 @@ function executeSearch(immediate = false) {
                 li.appendChild(selectionControls);
 
                 const addSelectedItem = () => addSpecificItemToQuote(item, quantityInput.value);
-                li.onclick = isAlreadyInQuote ? null : addSelectedItem;
-                quantityControl.onclick = (event) => event.stopPropagation();
                 if (!isAlreadyInQuote) {
                     addButton.onclick = (event) => {
-                        event.stopPropagation();
                         addSelectedItem();
                     };
                 }
-                quantityInput.onkeydown = (event) => {
-                    event.stopPropagation();
-                    if (!isAlreadyInQuote && event.key === 'Enter') {
-                        event.preventDefault();
-                        addSelectedItem();
-                    }
-                };
                 listEl.appendChild(li);
             });
         }
@@ -255,7 +254,6 @@ function addSpecificItemToQuote(selectedItem, quantity = 1) {
 
     saveCart();
     renderUI();
-
-    if (isSearchDropdownRequested) executeSearch(true);
+    clearProductSearch();
     showToast('Added to quote', 'success');
 }

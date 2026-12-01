@@ -1,0 +1,188 @@
+'use strict';
+
+
+// --- Voice Search (Web Speech API) ---
+// Hides the mic button entirely on browsers without speech recognition support (e.g. Firefox)
+// instead of showing a control that would just fail silently when clicked.
+function initVoiceSearch() {
+    const voiceBtn = document.getElementById('voiceSearchBtn');
+    if (!voiceBtn) return;
+    if (!SpeechRecognitionCtor) {
+        voiceBtn.style.display = 'none';
+        return;
+    }
+
+    voiceRecognition = new SpeechRecognitionCtor();
+    voiceRecognition.continuous = false;
+    voiceRecognition.interimResults = false;
+    voiceRecognition.lang = 'en-IN';
+
+    voiceRecognition.onresult = (e) => {
+        const searchInput = document.getElementById('searchName');
+        searchInput.value = e.results[0][0].transcript;
+        executeSearch();
+        searchInput.focus();
+    };
+    voiceRecognition.onerror = (e) => {
+        if (e.error !== 'aborted' && e.error !== 'no-speech') showToast('Voice search error: ' + e.error, 'error');
+    };
+    voiceRecognition.onend = () => setVoiceListening(false);
+}
+
+function setVoiceListening(listening) {
+    isVoiceListening = listening;
+    const voiceBtn = document.getElementById('voiceSearchBtn');
+    if (voiceBtn) voiceBtn.classList.toggle('listening', listening);
+}
+
+function toggleVoiceSearch() {
+    if (!voiceRecognition) return;
+    if (isVoiceListening) {
+        voiceRecognition.stop();
+        return;
+    }
+    try {
+        voiceRecognition.start();
+        setVoiceListening(true);
+    } catch (err) {
+        console.error('Voice search failed to start', err);
+    }
+}
+
+// Ranks a match so the most relevant products surface first: an exact/prefix hit on the
+// product title beats a title hit, which beats a hit buried elsewhere in the blob (SKU code,
+// publisher, etc.), with a small tie-breaker favoring shorter, more precise titles.
+function computeMatchScore(item, searchTokens, squishedQuery) {
+    const squishedTitle = (item.title || item.name).toLowerCase().replace(/[^a-z0-9]/g, '');
+    const squishedBlob = item.searchBlob.replace(/[^a-z0-9]/g, '');
+
+    let score = 0;
+    if (squishedQuery) {
+        if (squishedTitle === squishedQuery) score += 1000;
+        else if (squishedTitle.startsWith(squishedQuery)) score += 500;
+        else if (squishedTitle.includes(squishedQuery)) score += 250;
+    }
+
+    searchTokens.forEach(token => {
+        const squishedToken = token.replace(/[^a-z0-9]/g, '');
+        if (!squishedToken) return;
+        if (squishedTitle.includes(squishedToken)) score += 50;
+        else if (squishedBlob.includes(squishedToken)) score += 10;
+    });
+
+    score -= squishedTitle.length * 0.01;
+    return score;
+}
+
+// --- Dynamic Search (Fixed Catalog Selection) ---
+function isProductAlreadyInQuote(item) {
+    return currentQuote.some(quoteItem => quoteItem.name === item.name);
+}
+
+function executeSearch() {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+        const rawInput = document.getElementById('searchName').value.toLowerCase().trim();
+        const listEl = document.getElementById('autocompleteResults');
+        const activeCatalog = document.getElementById('fileFilter').value;
+
+        listEl.innerHTML = '';
+
+        if (pricingDatabase.length === 0) {
+            listEl.classList.remove('active');
+            return;
+        }
+
+        // Fix: If no text is typed AND we are on 'All Catalogs' AND no extra filter is active, hide the dropdown.
+        // But if a specific catalog or a "More Options" filter is selected, show a browsing preview.
+        const activeFilters = getActiveDifferentiatorFilters();
+        if (!rawInput && activeCatalog === 'all' && activeFilters.length === 0) {
+            listEl.classList.remove('active');
+            return;
+        }
+
+        let targetDB = activeCatalog !== 'all' ? pricingDatabase.filter(i => getCatalogId(i) === activeCatalog) : pricingDatabase;
+        targetDB = targetDB.filter(item => !isProductAlreadyInQuote(item));
+
+        if (activeFilters.length > 0) {
+            targetDB = targetDB.filter(item => activeFilters.every(f =>
+                (item.differentiators || []).some(d => d.label === f.key && f.values.includes(d.value))
+            ));
+        }
+
+        if (rawInput) {
+            const searchTokens = rawInput.split(/\s+/);
+            const squishedQuery = rawInput.replace(/[^a-z0-9]/g, '');
+            currentSearchResults = targetDB.filter(item => {
+                const squishedBlob = item.searchBlob.replace(/[^a-z0-9]/g, '');
+                return searchTokens.every(token => {
+                    const squishedToken = token.replace(/[^a-z0-9]/g, '');
+                    return squishedToken === '' ? true : squishedBlob.includes(squishedToken);
+                });
+            })
+                .map(item => ({ item, score: computeMatchScore(item, searchTokens, squishedQuery) }))
+                .sort((a, b) => b.score - a.score)
+                .slice(0, 50)
+                .map(entry => entry.item);
+        } else {
+            // Provide a browsing preview if just selecting a catalog
+            currentSearchResults = targetDB.slice(0, 50);
+        }
+
+        if (currentSearchResults.length === 0) {
+            listEl.innerHTML = '<li class="autocomplete-item"><span class="hint">No matches found in this catalog.</span></li>';
+        } else {
+            currentSearchResults.forEach((item) => {
+                const li = document.createElement('li');
+                li.className = 'autocomplete-item';
+
+                const nrTag = item.isNoRebate ? '<span class="badge badge-nr">NO REBATE</span>' : '';
+
+                li.innerHTML = `
+                    <div class="autocomplete-item-main">
+                        <div class="autocomplete-item-title">${formatProductName(item)} ${formatProductMetadata(item)} ${nrTag}</div>
+                    </div>
+                    <div class="autocomplete-item-price">${formatINR(item.unitSell)}</div>
+                `;
+
+                li.onclick = () => addSpecificItemToQuote(item);
+                listEl.appendChild(li);
+            });
+        }
+
+        listEl.classList.add('active');
+    }, 300);
+}
+
+function addSpecificItemToQuote(selectedItem) {
+    if (isProductAlreadyInQuote(selectedItem)) return;
+
+    const defaultDisc = parseFloat(document.getElementById('defaultDiscount').value) || 0;
+
+    currentQuote.push({
+        cartId: Date.now(),
+        name: selectedItem.name,
+        title: selectedItem.title || selectedItem.name,
+        productId: selectedItem.productId,
+        skuId: selectedItem.skuId,
+        segment: selectedItem.segment,
+        tags: selectedItem.tags,
+        termDuration: selectedItem.termDuration,
+        billingPlan: selectedItem.billingPlan,
+        erp: selectedItem.erp,
+        unitSell: selectedItem.unitSell,
+        csvDiscPrice: selectedItem.csvDiscPrice,
+        qty: 1,
+        isNoRebate: selectedItem.isNoRebate,
+        extraDiscPercent: selectedItem.isNoRebate ? 0 : defaultDisc,
+        isMultiYear: false,
+        yearDiscounts: [defaultDisc, defaultDisc, defaultDisc]
+    });
+
+    saveCart();
+    renderUI();
+
+    document.getElementById('searchName').value = '';
+    document.getElementById('autocompleteResults').classList.remove('active');
+    showToast('Added to quote', 'success');
+}

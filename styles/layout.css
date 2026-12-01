@@ -1,0 +1,43 @@
+/* Main Layout */
+.main-content {
+    display: flex;
+    height: calc(100vh - 64px);
+    height: calc(100dvh - 64px);
+    overflow: hidden;
+    padding: clamp(14px, 2vw, 28px);
+    gap: clamp(14px, 1.75vw, 24px);
+    max-width: 1600px;
+    width: 100%;
+    margin: 0 auto;
+    align-items: stretch;
+}
+
+/* Quote Builder Area */
+.cart-wrapper {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 8px 26px rgba(15, 23, 42, 0.06);
+    border: 1px solid var(--border-light);
+    overflow: hidden;
+}
+
+/* Sidebar Controls */
+.control-sidebar {
+    width: 300px;
+    flex: 0 0 300px;
+    min-height: 0;
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 8px 26px rgba(15, 23, 42, 0.06);
+    border: 1px solid var(--border-light);
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    overflow-y: auto;
+}
+.control-sidebar.collapsed { display: none; }

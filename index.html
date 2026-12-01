@@ -7,7 +7,12 @@
     <title>Quote Engine</title>
     <script src="https://unpkg.com/papaparse@latest/papaparse.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/search.css">
+    <link rel="stylesheet" href="styles/quote.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/responsive.css">
 </head>
 
 <body>
@@ -25,14 +30,13 @@
                 </svg>
                 <span class="btn-label">About App</span>
             </button>
-            <button class="btn btn-icon" onclick="openDatabaseModal()" title="Manage Price List">
+            <button type="button" class="btn btn-icon" onclick="openSettingsModal()" title="Settings"
+                aria-label="Open settings">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round">
-                    <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
-                    <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
-                    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                    <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"></path>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                 </svg>
-                <span class="btn-label">Price List Manager</span>
             </button>
             <button class="btn btn-icon" onclick="toggleControlSidebar()" title="Toggle Sidebar">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -50,16 +54,18 @@
 
             <div class="search-controls">
                 <div class="search-grid">
-                    <div class="input-group">
+                    <div class="input-group catalog-search-group">
                         <label>Active Catalog</label>
-                        <select id="fileFilter" onchange="handleCatalogFilterChange()" class="input-control">
+                        <select id="fileFilter" aria-label="Active catalog" onchange="handleCatalogFilterChange()"
+                            class="input-control">
                             <option value="all">Global Search (All Catalogs)</option>
                         </select>
                     </div>
-                    <div class="input-group">
+                    <div class="input-group product-search-group">
                         <label>Search Product (SKU / Description)</label>
                         <div class="search-input-wrapper">
-                            <input type="text" id="searchName" placeholder="Start typing to find products..."
+                            <input type="text" id="searchName" aria-label="Search by SKU or product"
+                                placeholder="Search SKU or product..."
                                 oninput="executeSearch()" onfocus="executeSearch()" autocomplete="off"
                                 class="input-control">
                             <button type="button" id="voiceSearchBtn" class="voice-search-btn"
@@ -74,15 +80,17 @@
                             </button>
                         </div>
                     </div>
-                    <div class="input-group">
+                    <div class="input-group filter-search-group">
                         <label>&nbsp;</label>
                         <button type="button" id="filterToggleBtn" class="btn btn-small filter-toggle-btn"
+                            aria-label="Filters"
                             onclick="toggleFilterPanel()" title="Filter by Billing Term, Segment, etc.">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
                             </svg>
-                            Filters <span id="filterCountBadge" class="filter-count-badge" style="display:none;">0</span>
+                            <span class="filter-toggle-label">Filters</span>
+                            <span id="filterCountBadge" class="filter-count-badge" style="display:none;">0</span>
                         </button>
                     </div>
                 </div>
@@ -140,7 +148,6 @@
                         <thead>
                             <tr>
                                 <th style="width: 35%;">Product Details</th>
-                                <th style="text-align: right;">Base Cost</th>
                                 <th style="text-align: center;">Extra Disc</th>
                                 <th style="text-align: right;">Final Sell</th>
                                 <th style="text-align: center;">Qty</th>
@@ -189,13 +196,7 @@
         </div>
 
         <aside class="control-sidebar" id="controlSidebar">
-            <div class="sidebar-tabs">
-                <button type="button" class="sidebar-tab-btn active" data-tab="saved" onclick="switchSidebarTab('saved')">Saved Quotes</button>
-                <button type="button" class="sidebar-tab-btn" data-tab="settings" onclick="switchSidebarTab('settings')">Settings</button>
-            </div>
-
-            <div class="sidebar-tab-panel active" data-tab-panel="saved">
-                <div class="sidebar-section">
+            <div class="sidebar-section">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
                         <h2 style="margin: 0;">Saved Quotes</h2>
                         <div style="display: flex; gap: 6px;">
@@ -218,56 +219,13 @@
                         style="list-style: none; padding: 0; margin: 8px 0 0; max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;">
                         <!-- Saved baskets will inject here -->
                     </ul>
-                </div>
-            </div>
-
-            <div class="sidebar-tab-panel" data-tab-panel="settings">
-                <div class="sidebar-section">
-                    <h2>Price Lists</h2>
-                    <button type="button" class="btn input-control" onclick="openDatabaseModal()">
-                        Price List Manager
-                    </button>
-                    <p class="hint">Import price lists, apply No-Rebate rules, and manage your catalog.</p>
-                </div>
-                <div class="sidebar-section">
-                    <h2>Settings</h2>
-                    <div class="input-group" style="margin-bottom: 16px;">
-                        <label>Default Margin Discount (%)</label>
-                        <input type="number" id="defaultDiscount" value="0" min="0" max="100" step="0.25" class="input-control">
-                        <span class="hint">Applied automatically to new items added to cart.</span>
-                    </div>
-                    <div class="input-group" style="margin-bottom: 16px;">
-                        <label>Tax Rate (%)</label>
-                        <input type="number" id="taxRate" value="18" min="0" max="100" onchange="setTaxRate(this.value)"
-                            class="input-control">
-                    </div>
-                    <label class="checkbox-group">
-                        <input type="checkbox" id="includeTax" onchange="setIncludeTax(this.checked)">
-                        <span>Include Tax in Final Quote</span>
-                    </label>
-                    <label class="checkbox-group" style="margin-top: 16px;">
-                        <input type="checkbox" id="multiYearSplitToggle" onchange="setMultiYearSplitEnabled(this.checked)">
-                        <span>Enable "Split into 3 years" discount feature</span>
-                    </label>
-                    <div class="input-group" style="margin-bottom: 16px; margin-top: 16px;">
-                        <label>Price Validity</label>
-                        <input type="date" id="priceValidity" onchange="setPriceValidity(this.value)"
-                            class="input-control">
-                        <span class="hint">Defaults to the last day of the current month.</span>
-                    </div>
-                    <div class="input-group" style="margin-bottom: 16px;">
-                        <label>Additional Conditions</label>
-                        <textarea id="additionalConditions" rows="3" class="input-control"
-                            onchange="setAdditionalConditions(this.value)"
-                            placeholder="e.g. Freight extra, payment within 30 days..."></textarea>
-                    </div>
-                </div>
             </div>
 
             <div
                 style="margin-top: auto; padding-top: 20px; border-top: 1px solid var(--border-light); font-size: 0.8rem; color: var(--text-muted);">
                 Memory Loaded:<br>
                 <strong id="memoryStatus" style="color: var(--brand-dark); font-size: 1rem;">0 SKUs</strong>
+                <p id="priceListStatus" class="hint" role="status" aria-live="polite">Loading price list...</p>
             </div>
         </aside>
     </main>
@@ -296,74 +254,61 @@
         </div>
     </div>
 
-    <div id="toast"></div>
-
-    <div id="databaseModal" class="modal-overlay">
-        <div class="modal-content">
+    <div id="settingsModal" class="modal-overlay"
+        onclick="if (event.target === this) closeModal('settingsModal')">
+        <div class="modal-content settings-modal-content" role="dialog" aria-modal="true"
+            aria-labelledby="settingsModalTitle">
             <div class="modal-header">
-                <h2>Price List Manager</h2>
-                <button class="btn btn-icon" onclick="closeModal('databaseModal')">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
+                <h2 id="settingsModalTitle">Settings</h2>
+                <button type="button" class="btn btn-icon" onclick="closeModal('settingsModal')"
+                    aria-label="Close settings">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18"></line>
                         <line x1="6" y1="6" x2="18" y2="18"></line>
                     </svg>
                 </button>
             </div>
             <div class="modal-body">
-
-                <div class="upload-box danger-zone">
-                    <h2 style="color: red; margin-bottom: 30px;">File Uploads</h2>
-                    <h3>Step 1: Upload Master Rate Cards</h3>
-                    <p class="hint">Accepts .csv or .xlsx/.xls files and must contain SkuTitle and ERP columns.</p>
-                    <div style="display: flex; gap: 10px; margin-top: 10px; align-items: center; margin-bottom: 20px;">
-                        <input type="file" id="csvFileInput" accept=".csv,.xlsx,.xls" multiple class="input-control"
-                            style="width: auto;">
-                        <button class="btn btn-primary" onclick="processCSV()">Load Catalog</button>
-                        <span id="uploadStatus" class="status-badge" style="opacity: 0;">Status</span>
+                <div class="sidebar-section">
+                    <div class="input-group" style="margin-bottom: 16px;">
+                        <label>Default Margin Discount (%)</label>
+                        <input type="number" id="defaultDiscount" value="0" min="0" max="100" step="0.25"
+                            class="input-control">
+                        <span class="hint">Applied automatically to new items added to cart.</span>
                     </div>
-
-                    <h3>Optional Step 2: Apply No-Rebate Rules</h3>
-                    <p class="hint">Upload a CSV or Excel file containing locked SKUs. The tool will cross-reference
-                        your memory and lock discounts.</p>
-                    <div style="display: flex; gap: 10px; margin-top: 10px; align-items: center;">
-                        <input type="file" id="nrFileInput" accept=".csv,.xlsx,.xls" class="input-control"
-                            style="width: auto; border-color: #fca5a5;">
-                        <button class="btn btn-danger" onclick="processNoRebateCSV()">Lock SKUs</button>
-                        <span id="nrUploadStatus" class="status-badge" style="opacity: 0;">Status</span>
+                    <div class="input-group" style="margin-bottom: 16px;">
+                        <label>Tax Rate (%)</label>
+                        <input type="number" id="taxRate" value="18" min="0" max="100"
+                            onchange="setTaxRate(this.value)" class="input-control">
                     </div>
-                </div>
-
-                <div
-                    style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 10px; margin-top: 30px;">
-                    <h3 style="margin:0;">Data Preview <span class="hint">(Top 100 Rows)</span></h3>
-                    <div style="display: flex; gap: 10px;">
-                        <button class="btn btn-small" style="color: var(--danger);"
-                            onclick="clearNoRebateSkus()">⚠️ Wipe No-Rebate SKUs</button>
-                        <button class="btn btn-small" style="color: var(--danger);" onclick="clearMemory()">⚠️ Wipe
-                            Catalog</button>
+                    <label class="checkbox-group">
+                        <input type="checkbox" id="includeTax" onchange="setIncludeTax(this.checked)">
+                        <span>Include Tax in Final Quote</span>
+                    </label>
+                    <label class="checkbox-group" style="margin-top: 16px;">
+                        <input type="checkbox" id="multiYearSplitToggle"
+                            onchange="setMultiYearSplitEnabled(this.checked)">
+                        <span>Enable "Split into 3 years" discount feature</span>
+                    </label>
+                    <div class="input-group" style="margin-bottom: 16px; margin-top: 16px;">
+                        <label>Price Validity</label>
+                        <input type="date" id="priceValidity" onchange="setPriceValidity(this.value)"
+                            class="input-control">
+                        <span class="hint">Defaults to the last day of the current month.</span>
                     </div>
-                </div>
-
-                <div
-                    style="border: 1px solid var(--border-light); border-radius: var(--radius-md); overflow-y: auto; max-height: 250px;">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Catalog Source</th>
-                                <th>Item Description</th>
-                                <th>ERP Base</th>
-                                <th>Cost</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="dbPreviewBody">
-                        </tbody>
-                    </table>
+                    <div class="input-group" style="margin-bottom: 16px;">
+                        <label>Commercial Disclaimer / Additional Conditions</label>
+                        <textarea id="additionalConditions" rows="5" class="input-control"
+                            oninput="setAdditionalConditions(this.value)"
+                            placeholder="e.g. Freight extra, payment within 30 days..."></textarea>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <div id="toast"></div>
 
     <div id="aboutModal" class="modal-overlay">
         <div class="modal-content" style="max-width: 600px;">
@@ -379,8 +324,8 @@
             </div>
             <div class="modal-body" style="line-height: 1.6;">
                 <p style="margin-top: 0; font-size: 1.05rem; color: var(--text-main);">
-                    A browser-based quoting tool. Load your price list once, search and build a quote,
-                    then export an email-ready table &mdash; all processed locally, no server round-trips.
+                    A browser-based quoting tool. The current price list is fetched from this site's
+                    project files and processed locally; search and build a quote, then export an email-ready table.
                 </p>
 
                 <h3
@@ -390,8 +335,7 @@
                 <ul
                     style="padding-left: 20px; color: var(--text-main); display: flex; flex-direction: column; gap: 12px;">
                     <li>
-                        <strong>Instant Search:</strong> Price list is loaded into memory for sub-second lookups across
-                        every uploaded catalog.
+                        <strong>Instant Search:</strong> Price list is loaded into browser storage for sub-second lookups.
                     </li>
                     <li>
                         <strong>No-Rebate Lock:</strong> SKUs flagged as "No Rebate" (NR) have discounting disabled,
@@ -420,7 +364,13 @@
     </div>
 
 
-    <script src="app.js"></script>
+    <script src="scripts/app-helpers.js"></script>
+    <script src="scripts/app-state.js"></script>
+    <script src="scripts/catalog.js"></script>
+    <script src="scripts/search.js"></script>
+    <script src="scripts/quote.js"></script>
+    <script src="scripts/saved-quotes.js"></script>
+    <script src="scripts/main.js"></script>
 </body>
 
 </html>

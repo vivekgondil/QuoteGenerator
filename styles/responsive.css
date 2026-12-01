@@ -1,0 +1,173 @@
+/* ==========================================================================
+   Responsive Breakpoints (tablet & mobile)
+   ========================================================================== */
+
+/* Keep the builder and controls side by side on laptop-sized screens. */
+@media (max-width: 1000px) {
+    .main-content {
+        flex-direction: column; height: auto;
+        min-height: calc(100vh - 64px); min-height: calc(100dvh - 64px);
+        overflow: visible;
+    }
+    .cart-wrapper { flex: none; overflow: visible; }
+    .cart-body { flex: none; overflow-y: visible; }
+    .control-sidebar { width: 100%; flex-basis: auto; }
+    th, td { padding: 10px 12px; }
+}
+
+@media (max-width: 700px) {
+    .search-grid {
+        grid-template-columns: minmax(0, 1fr) 44px;
+        grid-template-areas: "catalog catalog" "search filter";
+        gap: 8px;
+        align-items: end;
+    }
+    .search-grid .catalog-search-group label,
+    .search-grid .product-search-group label,
+    .search-grid .filter-search-group label { display: none; }
+    .search-grid .filter-search-group { align-items: center; }
+    .search-grid .filter-toggle-btn {
+        width: 44px;
+        min-width: 44px;
+        height: 44px;
+        padding: 0;
+        gap: 0;
+        justify-content: center;
+    }
+    .search-grid .filter-toggle-label { display: none; }
+    .search-grid .filter-count-badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+    }
+    .search-grid .catalog-search-group .input-control { min-height: 44px; }
+    .autocomplete-results { left: 0; }
+}
+
+/* Mobile: render the editable cart as cards without changing the email table. */
+@media (max-width: 640px) {
+    body { font-size: 16px; }
+    .header-container {
+        padding: 0 10px;
+        height: 56px;
+        min-height: 56px;
+        flex-wrap: nowrap;
+        gap: 8px;
+    }
+    .logo-placeholder { font-size: 1rem; white-space: nowrap; }
+    .header-actions { gap: 4px; flex-wrap: nowrap; }
+    .header-actions .btn-label { display: none; }
+    .header-actions .btn { padding: 8px; }
+    .btn, .btn-icon, .sidebar-tab-btn { min-height: 44px; min-width: 44px; }
+    .btn, .btn-small, .sidebar-tab-btn { font-size: 0.95rem; }
+    .input-control, .disc-wrapper input { font-size: 16px; min-height: 44px; }
+    .input-group label, .quote-name-label { font-size: 0.8rem; }
+    .hint { font-size: 0.875rem; overflow-wrap: anywhere; }
+    .checkbox-group { min-height: 44px; font-size: 1rem; }
+    .checkbox-group input[type="checkbox"] { width: 22px; height: 22px; flex-shrink: 0; }
+
+    .main-content { padding: 10px; gap: 10px; }
+    .search-controls {
+        position: sticky;
+        top: 56px;
+        z-index: 90;
+        padding: 10px;
+        box-shadow: var(--shadow-sm);
+    }
+    .search-controls.is-scrolled .catalog-search-group { display: none; }
+    .search-controls.is-scrolled .search-grid { grid-template-areas: "search filter"; }
+    .cart-header-bar { padding: 12px 14px; }
+    .cart-header-bar { flex-wrap: nowrap; gap: 8px; }
+    .quote-name-group {
+        min-width: 0;
+        width: auto;
+        flex: 1 1 0;
+        flex-basis: 0;
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+    .quote-name-label { font-size: 0.7rem; }
+    .quote-name-input { min-width: 0; flex: 1; padding: 6px 8px; }
+    .cart-header-bar > .btn { flex: 0 0 auto; padding: 8px 10px; white-space: nowrap; }
+    .cart-body-footer {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-areas: "generate generate" "save clear";
+        padding: 12px; gap: 8px;
+    }
+    .cart-footer-btn { width: 100%; min-width: 0; max-width: none; }
+    .cart-footer-btn:nth-child(1) { grid-area: save; }
+    .cart-footer-btn:nth-child(2) { grid-area: generate; }
+    .cart-footer-btn:nth-child(3) { grid-area: clear; }
+    .empty-state { padding: 28px 14px; }
+
+    .control-sidebar { padding: 14px; max-height: none; overflow: visible; }
+    .autocomplete-results { max-height: 50vh; }
+    .autocomplete-item { align-items: flex-start; flex-direction: column; gap: 8px; }
+    .autocomplete-item-title { font-size: 1rem; overflow-wrap: anywhere; }
+    .autocomplete-item-price { align-self: flex-end; }
+    #builderTable { display: block; min-width: 0; }
+    #builderTable thead {
+        position: absolute; width: 1px; height: 1px; overflow: hidden;
+        clip-path: inset(50%); white-space: nowrap;
+    }
+    #builderBody, #builderFooter { display: block; padding: 8px; }
+    #builderBody tr {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-areas: "product product product" "discount sell quantity" "total total remove";
+        column-gap: 4px;
+        border: 1px solid var(--border-light);
+        border-radius: var(--radius-md); margin-bottom: 8px; overflow: hidden;
+    }
+    #builderBody tr:last-child { margin-bottom: 0; }
+    #builderBody td { display: block; min-width: 0; font-size: 0.8rem; padding: 5px 7px; overflow-wrap: anywhere; border-bottom: 0; }
+    #builderBody td[data-label] {
+        display: grid; grid-template-columns: max-content minmax(0, 1fr);
+        align-items: center; gap: 4px; text-align: left !important;
+    }
+    #builderBody td[data-label]::before {
+        content: attr(data-label); font-size: 0.6rem; line-height: 1.1;
+        font-weight: 600; color: var(--text-muted); white-space: nowrap;
+    }
+    #builderBody td[data-label] > div { width: 100%; justify-content: flex-end !important; }
+    #builderBody .product-cell { grid-area: product; background: #f8fafc; line-height: 1.3; }
+    #builderBody .discount-cell { grid-area: discount; }
+    #builderBody .final-sell-cell { grid-area: sell; }
+    #builderBody .quantity-cell { grid-area: quantity; }
+    #builderBody .total-cell { grid-area: total; }
+    #builderBody .remove-cell {
+        grid-area: remove; display: flex; justify-content: flex-end;
+        align-items: center; padding: 4px 7px; text-align: right !important;
+    }
+    #builderBody .link-btn { min-height: 44px; font-size: 0.9rem; text-align: left; }
+    .disc-wrapper input { width: 52px; padding: 3px 4px; }
+    .year-disc-stack { align-items: flex-end; gap: 4px; }
+    .year-disc-stack .disc-wrapper { justify-content: flex-end; }
+    .year-label { font-size: 0.7rem; width: auto; }
+    #builderFooter tr { display: flex; justify-content: space-between; gap: 12px; }
+    #builderFooter td { position: static; padding: 12px 0; font-size: 1rem; }
+    #builderFooter td:empty { display: none; }
+    #savedBasketsList { max-height: none !important; }
+    #savedBasketsList input[type="checkbox"] { width: 22px !important; height: 22px !important; }
+    #savedBasketsList li > div { min-width: 0; }
+    #savedBasketsList li > div > div:first-child { font-size: 1rem !important; }
+    #savedBasketsList li > div > div:nth-child(2) { font-size: 0.85rem !important; }
+    .modal-overlay { padding: 8px; }
+    .modal-content { max-height: 96vh; max-height: 96dvh; min-width: 0; }
+    .modal-body { padding: 16px; }
+    .modal-header { padding: 14px 16px; }
+    .modal-footer { padding: 12px 16px; flex-wrap: wrap; }
+    .modal-header h2 { margin-bottom: 0; }
+    .modal-body input[type="file"] { width: 100% !important; min-width: 0; }
+    .upload-box { padding: 12px; }
+    .status-badge { overflow-wrap: anywhere; }
+    #emailOutputArea { padding: 10px; }
+    #toast { left: 12px; right: 12px; bottom: 12px; }
+
+    .btn-icon { padding: 10px; }
+    th, td { padding: 10px; font-size: 0.8rem; }
+
+    /* Several modal/sidebar rows use inline flex layouts; let them wrap instead of overflowing. */
+    .modal-body [style*="display: flex"],
+    .sidebar-tab-panel [style*="display: flex"] { flex-wrap: wrap; }
+}

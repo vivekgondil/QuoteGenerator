@@ -215,9 +215,17 @@
 }
 .autocomplete-item:last-child { border-bottom: none; }
 .autocomplete-item:hover { background: #f8fafc; }
+.autocomplete-item.is-added { background: #f8fafc; cursor: not-allowed; }
+.autocomplete-item.is-added:hover { background: #f8fafc; }
 .autocomplete-item-main { flex: 1; }
 .autocomplete-item-title { font-weight: 400; color: var(--brand-dark); font-size: 0.85rem; line-height: 1.3; }
 .autocomplete-item-title strong, .product-cell strong { font-weight: 700; }
+.autocomplete-item-selection { display: flex; align-items: center; flex: 0 0 auto; gap: 8px; }
+.autocomplete-quantity-control { display: flex; align-items: center; gap: 4px; color: var(--text-muted); font-size: 0.75rem; }
+.autocomplete-quantity { width: 64px; min-height: 36px; padding: 4px 6px; border: 1px solid var(--border-light); border-radius: 4px; text-align: center; font: inherit; }
+.autocomplete-add-btn { min-height: 36px; }
+.autocomplete-item.is-added .autocomplete-quantity { background: #f1f5f9; color: var(--text-muted); }
+.autocomplete-item.is-added .autocomplete-add-btn { background: #e2e8f0; color: var(--text-muted); cursor: not-allowed; }
 .product-details {
     display: inline-block;
     margin-top: 5px;
@@ -228,7 +236,6 @@
 }
 .autocomplete-item-price {
     flex: 0 0 auto;
-    margin-left: auto;
     color: var(--success);
     font-size: 0.9rem;
     font-weight: 700;

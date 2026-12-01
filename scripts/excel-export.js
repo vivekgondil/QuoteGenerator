@@ -48,9 +48,14 @@ async function exportQuoteToExcel() {
             const lines = totals.isMultiYear
                 ? totals.yearPrices.map((unitPrice, yearIndex) => ({
                     unitPrice,
-                    yearLabel: `Year ${yearIndex + 1}`
+                    yearLabel: `Year ${yearIndex + 1}`,
+                    extraDiscountPercent: item.isNoRebate ? 0 : item.yearDiscounts[yearIndex]
                 }))
-                : [{ unitPrice: totals.finalUnitPrice, yearLabel: '' }];
+                : [{
+                    unitPrice: totals.finalUnitPrice,
+                    yearLabel: '',
+                    extraDiscountPercent: item.isNoRebate ? 0 : item.extraDiscPercent
+                }];
 
             lines.forEach(line => {
                 quoteRowsBySheet.get(sheetName).push({
@@ -58,7 +63,8 @@ async function exportQuoteToExcel() {
                     item,
                     catalogItem,
                     yearLabel: line.yearLabel,
-                    unitPrice: line.unitPrice
+                    unitPrice: line.unitPrice,
+                    extraDiscountPercent: line.extraDiscountPercent
                 });
             });
         });
@@ -67,6 +73,8 @@ async function exportQuoteToExcel() {
             const sheet = workbook.Sheets[sheetName];
             const layout = layouts.get(sheetName);
             const quoteRows = quoteRowsBySheet.get(sheetName);
+
+            prepareExcelDiscountColumns(sheet, layout);
 
             Object.keys(sheet).forEach(address => {
                 if (address[0] === '!' || !/^[A-Z]+[0-9]+$/i.test(address)) return;
@@ -89,14 +97,15 @@ async function exportQuoteToExcel() {
             const lastRow = layout.headerRow + quoteRows.length;
             sheet['!ref'] = XLSX.utils.encode_range({
                 s: { r: layout.range.s.r, c: layout.range.s.c },
-                e: { r: lastRow, c: layout.range.e.c }
+                e: { r: lastRow, c: layout.effectiveDiscount }
             });
             if (sheet['!autofilter'] && sheet['!autofilter'].ref) {
                 const filterRange = XLSX.utils.decode_range(sheet['!autofilter'].ref);
                 filterRange.e.r = lastRow;
+                filterRange.e.c = layout.effectiveDiscount;
                 sheet['!autofilter'].ref = XLSX.utils.encode_range(filterRange);
             }
-            updateExcelFilterName(workbook, sheetIndex, lastRow);
+            updateExcelFilterName(workbook, sheetIndex, lastRow, layout.effectiveDiscount);
         });
 
         normalizeExcelStylesForWriting(workbook);
@@ -164,13 +173,51 @@ function getExcelExportLayout(sheet) {
         discountedPrice: findColumn('discountedprice', 'discountprice'),
         quantity: findColumn('qty', 'quantity'),
         total: findColumn('total', 'exttotal'),
-        discount: findColumn('discountpercent', 'discountpercentage', 'discount')
+        discount: findColumn('extradiscount', 'extradiscountpercent', 'discountpercent', 'discountpercentage', 'discount')
     };
+    const effectiveDiscountColumn = findColumn('effectivediscount', 'effectivediscountpercent');
+    layout.effectiveDiscount = effectiveDiscountColumn == null ? range.e.c + 1 : effectiveDiscountColumn;
     if ([layout.title, layout.unitSell, layout.discountedPrice, layout.quantity, layout.total, layout.discount]
         .some(column => column == null)) {
         throw new Error('A price list worksheet is missing a required quote column.');
     }
     return layout;
+}
+
+function prepareExcelDiscountColumns(sheet, layout) {
+    const extraDiscountHeaderAddress = XLSX.utils.encode_cell({
+        r: layout.headerRow,
+        c: layout.discount
+    });
+    const extraDiscountHeader = sheet[extraDiscountHeaderAddress];
+    if (extraDiscountHeader) {
+        extraDiscountHeader.t = 's';
+        extraDiscountHeader.v = 'Extra Discount %';
+        delete extraDiscountHeader.f;
+    }
+
+    const effectiveDiscountHeaderAddress = XLSX.utils.encode_cell({
+        r: layout.headerRow,
+        c: layout.effectiveDiscount
+    });
+    const effectiveDiscountHeader = sheet[effectiveDiscountHeaderAddress]
+        ? { ...sheet[effectiveDiscountHeaderAddress] }
+        : extraDiscountHeader
+            ? { ...extraDiscountHeader }
+            : { t: 's' };
+    effectiveDiscountHeader.t = 's';
+    effectiveDiscountHeader.v = 'Effective Discount %';
+    delete effectiveDiscountHeader.f;
+    sheet[effectiveDiscountHeaderAddress] = effectiveDiscountHeader;
+
+    const columns = sheet['!cols'] || (sheet['!cols'] = []);
+    const sourceWidth = columns[layout.discount] || {};
+    const existingWidth = columns[layout.effectiveDiscount] || {};
+    columns[layout.effectiveDiscount] = {
+        ...sourceWidth,
+        ...existingWidth,
+        wch: Math.max(Number(sourceWidth.wch) || 0, Number(existingWidth.wch) || 0, 18)
+    };
 }
 
 function findCatalogItemForExport(item) {
@@ -262,9 +309,19 @@ function applyQuoteValuesToExcelRow(sheet, layout, row, quoteRow) {
 
     const quantity = Math.max(1, Number(quoteRow.item.qty) || 1);
     const discount = unitSell === 0 ? 0 : (unitSell - quoteRow.unitPrice) / unitSell;
+    const extraDiscount = Number(quoteRow.extraDiscountPercent || 0) / 100;
     setExcelNumber(sheet, cellAddress(layout.quantity), quantity);
-    setExcelNumber(sheet, cellAddress(layout.discount), discount);
+    setExcelNumber(sheet, cellAddress(layout.discount), extraDiscount);
     sheet[cellAddress(layout.discount)].z = '0.00%';
+    const effectiveDiscountAddress = cellAddress(layout.effectiveDiscount);
+    if (!sheet[effectiveDiscountAddress]) {
+        const sourceDiscountCell = sheet[cellAddress(layout.discount)];
+        sheet[effectiveDiscountAddress] = sourceDiscountCell
+            ? { ...sourceDiscountCell }
+            : { t: 'n' };
+    }
+    setExcelNumber(sheet, effectiveDiscountAddress, discount);
+    sheet[effectiveDiscountAddress].z = '0.00%';
     if (quoteRow.yearLabel) {
         const titleCell = sheet[cellAddress(layout.title)] || { t: 's' };
         titleCell.t = 's';
@@ -276,7 +333,7 @@ function applyQuoteValuesToExcelRow(sheet, layout, row, quoteRow) {
     const discountedAddress = cellAddress(layout.discountedPrice);
     const totalAddress = cellAddress(layout.total);
     const unitSellColumn = XLSX.utils.encode_col(layout.unitSell);
-    const discountColumn = XLSX.utils.encode_col(layout.discount);
+    const discountColumn = XLSX.utils.encode_col(layout.effectiveDiscount);
     const quantityColumn = XLSX.utils.encode_col(layout.quantity);
     const discountedColumn = XLSX.utils.encode_col(layout.discountedPrice);
     const discountedCell = sheet[discountedAddress] || { t: 'n' };
@@ -327,13 +384,13 @@ function normalizeExcelStylesForWriting(workbook) {
     });
 }
 
-function updateExcelFilterName(workbook, sheetIndex, lastRow) {
+function updateExcelFilterName(workbook, sheetIndex, lastRow, lastColumn) {
     const names = workbook.Workbook && workbook.Workbook.Names;
     if (!Array.isArray(names)) return;
     names.forEach(name => {
         if (name.Name !== '_xlnm._FilterDatabase' || Number(name.Sheet) !== sheetIndex) return;
         const match = /^(.*?)!\$?([A-Z]+)\$?(\d+):\$?([A-Z]+)\$?(\d+)$/i.exec(name.Ref || '');
-        if (match) name.Ref = `${match[1]}!$${match[2]}$${match[3]}:$${match[4]}$${lastRow + 1}`;
+        if (match) name.Ref = `${match[1]}!$${match[2]}$${match[3]}:$${XLSX.utils.encode_col(lastColumn)}$${lastRow + 1}`;
     });
 }
 

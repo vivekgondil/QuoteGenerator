@@ -91,7 +91,7 @@ function closeProductSearch() {
     if (listEl) listEl.classList.remove('active');
 }
 
-function executeSearch() {
+function executeSearch(immediate = false) {
     clearTimeout(searchTimeout);
     if (!isSearchDropdownRequested) return;
 
@@ -119,7 +119,6 @@ function executeSearch() {
         }
 
         let targetDB = activeCatalog !== 'all' ? pricingDatabase.filter(i => getCatalogId(i) === activeCatalog) : pricingDatabase;
-        targetDB = targetDB.filter(item => !isProductAlreadyInQuote(item));
 
         if (activeFilters.length > 0) {
             targetDB = targetDB.filter(item => activeFilters.every(f =>
@@ -151,28 +150,82 @@ function executeSearch() {
         } else {
             currentSearchResults.forEach((item) => {
                 const li = document.createElement('li');
-                li.className = 'autocomplete-item';
+                const existingQuoteItem = currentQuote.find(quoteItem => quoteItem.name === item.name);
+                const isAlreadyInQuote = Boolean(existingQuoteItem);
+                li.className = isAlreadyInQuote ? 'autocomplete-item is-added' : 'autocomplete-item';
+                if (isAlreadyInQuote) li.setAttribute('aria-disabled', 'true');
 
                 const nrTag = item.isNoRebate ? '<span class="badge badge-nr">NO REBATE</span>' : '';
+                const addedTag = isAlreadyInQuote ? '<span class="badge badge-info">IN CART</span>' : '';
 
                 li.innerHTML = `
                     <div class="autocomplete-item-main">
-                        <div class="autocomplete-item-title">${formatProductName(item)} ${formatProductMetadata(item)} ${nrTag}</div>
+                        <div class="autocomplete-item-title">${formatProductName(item)} ${formatProductMetadata(item)} ${nrTag} ${addedTag}</div>
                     </div>
-                    <div class="autocomplete-item-price">${formatINR(item.unitSell)}</div>
                 `;
 
-                li.onclick = () => addSpecificItemToQuote(item);
+                const selectionControls = document.createElement('div');
+                selectionControls.className = 'autocomplete-item-selection';
+
+                const price = document.createElement('span');
+                price.className = 'autocomplete-item-price';
+                price.textContent = formatINR(item.unitSell);
+
+                const quantityControl = document.createElement('label');
+                quantityControl.className = 'autocomplete-quantity-control';
+                quantityControl.appendChild(document.createTextNode('Qty'));
+
+                const quantityInput = document.createElement('input');
+                quantityInput.type = 'number';
+                quantityInput.className = 'autocomplete-quantity';
+                quantityInput.min = '1';
+                quantityInput.step = '1';
+                quantityInput.value = existingQuoteItem ? String(existingQuoteItem.qty) : '1';
+                quantityInput.disabled = isAlreadyInQuote;
+                quantityInput.setAttribute('aria-label', 'Quantity');
+                quantityControl.appendChild(quantityInput);
+
+                const addButton = document.createElement('button');
+                addButton.type = 'button';
+                addButton.className = 'btn btn-small autocomplete-add-btn';
+                addButton.textContent = isAlreadyInQuote ? 'Added' : 'Add';
+                addButton.disabled = isAlreadyInQuote;
+
+                selectionControls.append(price, quantityControl, addButton);
+                li.appendChild(selectionControls);
+
+                const addSelectedItem = () => addSpecificItemToQuote(item, quantityInput.value);
+                li.onclick = isAlreadyInQuote ? null : addSelectedItem;
+                quantityControl.onclick = (event) => event.stopPropagation();
+                if (!isAlreadyInQuote) {
+                    addButton.onclick = (event) => {
+                        event.stopPropagation();
+                        addSelectedItem();
+                    };
+                }
+                quantityInput.onkeydown = (event) => {
+                    event.stopPropagation();
+                    if (!isAlreadyInQuote && event.key === 'Enter') {
+                        event.preventDefault();
+                        addSelectedItem();
+                    }
+                };
                 listEl.appendChild(li);
             });
         }
 
         listEl.classList.add('active');
-    }, 300);
+    }, immediate ? 0 : 300);
 }
 
-function addSpecificItemToQuote(selectedItem) {
+function addSpecificItemToQuote(selectedItem, quantity = 1) {
     if (isProductAlreadyInQuote(selectedItem)) return;
+
+    const parsedQuantity = Number(quantity);
+    if (!Number.isSafeInteger(parsedQuantity) || parsedQuantity < 1) {
+        showToast('Enter a whole-number quantity of at least 1.', 'error');
+        return;
+    }
 
     const defaultDisc = parseFloat(document.getElementById('defaultDiscount').value) || 0;
 
@@ -193,7 +246,7 @@ function addSpecificItemToQuote(selectedItem) {
         erp: selectedItem.erp,
         unitSell: selectedItem.unitSell,
         csvDiscPrice: selectedItem.csvDiscPrice,
-        qty: 1,
+        qty: parsedQuantity,
         isNoRebate: selectedItem.isNoRebate,
         extraDiscPercent: selectedItem.isNoRebate ? 0 : defaultDisc,
         isMultiYear: false,
@@ -203,7 +256,6 @@ function addSpecificItemToQuote(selectedItem) {
     saveCart();
     renderUI();
 
-    document.getElementById('searchName').value = '';
-    closeProductSearch();
+    if (isSearchDropdownRequested) executeSearch(true);
     showToast('Added to quote', 'success');
 }

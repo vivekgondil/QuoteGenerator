@@ -11,7 +11,8 @@ your email.
 1. Open the live app and wait for the price list and No-Rebate rules to load
    automatically.
 2. Choose an **Active Catalog** and search for a product.
-3. Click a search result to add it to the quote.
+3. Enter a **Qty** beside a search result, then click **Add** or the result row
+   to add that amount to the quote.
 4. Enter a **Quote Name**, adjust quantities and discounts, and review **Settings**.
 5. Click **Export to Excel** to download a price-list-formatted workbook
    containing the quote items, or click **Generate Quote** and then **Copy to
@@ -40,10 +41,14 @@ include a separate SKU ID column.
 **Export to Excel** downloads a workbook named after the current quote (for
 example, `Quote 1.xlsx`). It uses the project price list as a template, keeps
 its catalog sheets, columns, and formatting, and includes only the quoted
-products on their matching sheets. Quantity, effective discount, discounted
-price, and line total are written to the corresponding price-list columns; the
-discounted-price and total cells remain formulas. Multi-year split items are
-exported as one row per year with the year shown in the product title.
+products on their matching sheets. Quantity, effective discount, extra
+discount, discounted price, and line total are included; the discounted-price
+and total cells remain formulas. The **Extra Discount %** column preserves the
+discount entered in the cart, while **Effective Discount %** shows the overall
+discount against the original unit sell price; these can differ when the price
+list already has a baseline discount. Multi-year split items are exported as
+one row per year with that year's extra discount and the year shown in the
+product title.
 
 ## 1. Automatic price list loading
 
@@ -127,7 +132,10 @@ present. Prices are displayed in Indian rupees (INR).
 1. Choose a sheet or file in **Active Catalog** to browse up to 50 products
    without typing, or select **Search All Catalogs** and enter a search term.
 2. Search by product description, SKU, part number, or other imported details.
-3. Click a result to add it to the quote.
+3. Set the **Qty** beside a result and click **Add**. Clicking elsewhere on the
+   result row also adds the displayed quantity.
+   Products already in the quote stay visible with an **IN CART** label and
+   disabled controls; removing one from the quote makes it selectable again.
 4. Change **Qty** and **Extra Disc** for each line as needed. Discounts range
    from 0% to 100%; the increase/decrease controls move in 0.25 percentage-point
    steps, including the default and per-year discounts. **Final Sell** and

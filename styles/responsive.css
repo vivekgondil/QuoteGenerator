@@ -114,7 +114,9 @@
     .autocomplete-results { max-height: 50vh; }
     .autocomplete-item { align-items: flex-start; flex-direction: column; gap: 8px; }
     .autocomplete-item-title { font-size: 1rem; overflow-wrap: anywhere; }
-    .autocomplete-item-price { align-self: flex-end; }
+    .autocomplete-item-selection { width: 100%; justify-content: flex-end; flex-wrap: wrap; }
+    .autocomplete-quantity { min-height: 44px; }
+    .autocomplete-add-btn { min-height: 44px; }
     #builderTable { display: block; min-width: 0; }
     #builderTable thead {
         position: absolute; width: 1px; height: 1px; overflow: hidden;

@@ -55,7 +55,9 @@ function setYearDiscount(id, yearIndex, value) {
 
 // Shared pricing math for the builder table, generated quote, and saved-basket totals.
 function computeItemTotals(item) {
-    const baseUnitPrice = item.csvDiscPrice;
+    const baseUnitPrice = item.unitSell != null && item.unitSell !== ''
+        ? Number(item.unitSell)
+        : Number(item.csvDiscPrice);
     if (item.isMultiYear && Array.isArray(item.yearDiscounts)) {
         // Divide each year's final sell price by the number of years so the 3-year sum matches
         // the original total instead of charging the full qty at full price in every year.

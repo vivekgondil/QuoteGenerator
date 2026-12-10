@@ -111,11 +111,11 @@ Example Product A,PART-001,1000,900
 Example Product B,PART-002,2000,1800
 ```
 
-When a discounted price/cost column is populated, it becomes the quote's base
-cost. Otherwise, the importer falls back to a recognized list or selling price.
-Unit Sell Price is included as an unlabeled value in product details. Quote
-calculations continue to use `Discounted Price` as the base cost when it is
-present. Prices are displayed in Indian rupees (INR).
+Cart prices and extra discounts are calculated from **Unit Sell Price**.
+`Discounted Price` is retained as catalog data but is not used as the quote's
+discount base. If the workbook has no Unit Sell Price column, the importer
+falls back to the recognized price column available in the workbook. Prices
+are displayed in Indian rupees (INR).
 
 ### Workbook sheets
 
